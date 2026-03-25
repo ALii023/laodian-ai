@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老电AI助理 — 说对卖点·内容资产三步法</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --navy: #0a1628; --navy-light: #12213b; --navy-mid: #1a2d4d;
+  --gold: #c9a84c; --gold-light: #e8d48b; --gold-dim: rgba(201,168,76,0.15);
+  --white: #f4f1eb; --white-pure: #ffffff; --gray: #8a93a6; --gray-light: #c5cad6;
+  --red: #e85d5d; --green: #5ec269; --blue: #5da4e8; --orange: #e8a44c;
+  --surface: #0e1c33; --card: #121f38;
+  --font-display: 'Noto Serif SC', serif; --font-body: 'Noto Sans SC', sans-serif;
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body); background: var(--navy); color: var(--white);
+  min-height: 100vh; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,168,76,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(26,45,77,0.5) 0%, transparent 60%);
+}
+#app { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+/* Header */
+.app-header { text-align: center; padding: 2rem 0 1rem; }
+.logo-mark { margin-bottom: 0.75rem; display: inline-block; }
+.app-title { font-family: var(--font-display); font-size: 2rem; font-weight: 900; letter-spacing: 0.08em; color: var(--white); }
+.app-subtitle { color: var(--gray); font-size: 0.9rem; margin-top: 0.25rem; font-weight: 300; letter-spacing: 0.1em; }
+.app-tagline { color: var(--gold); font-size: 0.95rem; font-weight: 600; margin-top: 0.5rem; letter-spacing: 0.2em; }
+
+/* Phase Bar */
+.phase-bar { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 1.5rem; padding: 1rem 0; }
+.phase-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 10px; opacity: 0.4; transition: all 0.4s var(--ease); }
+.phase-item.active { opacity: 1; background: var(--gold-dim); }
+.phase-item.done { opacity: 0.8; }
+.phase-icon { font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; color: var(--gold); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--gold); border-radius: 50%; }
+.phase-label { font-size: 0.88rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.06em; }
+.phase-connector { width: 40px; display: flex; align-items: center; justify-content: center; }
+.phase-connector span { display: block; width: 24px; height: 2px; background: var(--navy-mid); }
+.phase-item.done + .phase-connector span, .phase-item.active + .phase-connector span { background: var(--gold); }
+
+/* Progress */
+.progress-container { margin-bottom: 2rem; }
+.progress-track { height: 3px; background: var(--navy-mid); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+.progress-fill { height: 100%; width: 14.28%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width 0.6s var(--ease); }
+.progress-steps { display: flex; justify-content: space-between; }
+.step-indicator { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; cursor: default; opacity: 0.3; transition: opacity 0.4s; }
+.step-indicator.active, .step-indicator.done { opacity: 1; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; border: 2px solid var(--navy-mid); color: var(--gray); transition: all 0.4s; }
+.step-indicator.active .step-num { border-color: var(--gold); color: var(--navy); background: var(--gold); }
+.step-indicator.done .step-num { border-color: var(--gold); color: var(--gold); }
+.step-label { font-size: 0.65rem; color: var(--gray); letter-spacing: 0.04em; }
+.step-indicator.active .step-label { color: var(--gold); }
+
+/* Wizard */
+.wizard-container { position: relative; }
+.wizard-step { display: none; animation: fadeSlideIn 0.5s var(--ease) both; background: var(--card); border: 1px solid rgba(201,168,76,0.1); border-radius: 16px; padding: 2.5rem 2rem; }
+.wizard-step.active { display: block; }
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+.step-header { margin-bottom: 2rem; }
+.step-badge { display: inline-block; font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; color: var(--gold); letter-spacing: 0.12em; background: var(--gold-dim); padding: 0.2rem 0.7rem; border-radius: 20px; margin-bottom: 0.75rem; }
+.step-header h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--white); line-height: 1.5; }
+.step-header p { color: var(--gray); font-size: 0.85rem; margin-top: 0.25rem; line-height: 1.7; }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.45rem; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-group label { font-size: 0.82rem; font-weight: 500; color: var(--gray-light); letter-spacing: 0.03em; line-height: 1.6; }
+.form-group label em { color: var(--gold); font-style: normal; }
+.field-hint { font-size: 0.75rem; color: var(--gray); font-style: italic; }
+.divider-top { border-top: 1px solid rgba(201,168,76,0.1); padding-top: 1.5rem; margin-top: 0.5rem; }
+input[type="text"], select, textarea { background: var(--surface); border: 1px solid rgba(201,168,76,0.12); border-radius: 10px; padding: 0.7rem 1rem; color: var(--white); font-family: var(--font-body); font-size: 0.9rem; transition: border-color 0.3s, box-shadow 0.3s; outline: none; width: 100%; }
+input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-dim); }
+textarea { resize: vertical; min-height: 60px; }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23c9a84c' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L2 5h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+.hidden { display: none !important; }
+
+/* Emotion Cards */
+.emotion-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.emotion-card { cursor: pointer; }
+.emotion-card input { display: none; }
+.emotion-inner { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 1.1rem 0.75rem; border-radius: 12px; border: 2px solid rgba(201,168,76,0.12); background: var(--surface); transition: all 0.3s; text-align: center; }
+.emotion-emoji { font-size: 1.6rem; }
+.emotion-inner strong { font-size: 1.1rem; color: var(--white); }
+.emotion-desc { font-size: 0.72rem; color: var(--gray); line-height: 1.5; }
+.emotion-card input:checked + .emotion-inner { border-color: var(--gold); background: var(--gold-dim); }
+.emotion-card:hover .emotion-inner { border-color: var(--gold); }
+
+/* Inner Drama Cards */
+.inner-drama-card { padding: 1rem 1.25rem; border-radius: 12px; border-left: 3px solid var(--gray); background: rgba(255,255,255,0.02); }
+.drama-anxiety { border-left-color: var(--orange); }
+.drama-desire { border-left-color: var(--blue); }
+.drama-shame { border-left-color: var(--red); }
+.drama-glory { border-left-color: var(--gold); }
+.drama-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; margin-right: 0.3rem; }
+.highlight-box { background: var(--gold-dim); border-radius: 12px; padding: 1.25rem; border: 1px solid rgba(201,168,76,0.2); }
+.highlight-box label { color: var(--gold-light) !important; font-weight: 600 !important; }
+.template-hint { font-size: 0.8rem; color: var(--gray); margin: 0.35rem 0 0.5rem; font-style: italic; line-height: 1.6; }
+
+/* Phase End Notice */
+.phase-end-notice { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0.75rem 1rem; background: rgba(94,194,105,0.08); border: 1px solid rgba(94,194,105,0.2); border-radius: 10px; font-size: 0.82rem; color: var(--green); }
+.phase-end-icon { font-weight: 700; }
+
+/* Chips & Radio Cards */
+.chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { cursor: pointer; }
+.chip input { display: none; }
+.chip span { display: inline-block; padding: 0.45rem 1rem; border-radius: 24px; font-size: 0.82rem; border: 1px solid rgba(201,168,76,0.2); color: var(--gray-light); background: var(--surface); transition: all 0.3s; }
+.chip input:checked + span { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light); }
+.chip:hover span { border-color: var(--gold); }
+.radio-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.radio-card { cursor: pointer; }
+.radio-card input { display: none; }
+.radio-card .radio-label { display: block; font-weight: 600; font-size: 0.88rem; color: var(--white); padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(201,168,76,0.12); background: var(--surface); transition: all 0.3s; text-align: center; }
+.radio-card input:checked ~ .radio-label { border-color: var(--gold); background: var(--gold-dim); color: var(--gold-light); }
+.radio-card:hover .radio-label { border-color: var(--gold); }
+
+/* Nav Buttons */
+.wizard-nav { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 1rem; }
+.btn { padding: 0.7rem 1.8rem; border: none; border-radius: 10px; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.35s var(--ease); letter-spacing: 0.04em; }
+.btn-back { background: transparent; border: 1px solid rgba(201,168,76,0.2); color: var(--gray-light); }
+.btn-back:hover { border-color: var(--gold); color: var(--gold-light); }
+.btn-next { background: linear-gradient(135deg, var(--gold), #b8943f); color: var(--navy); margin-left: auto; }
+.btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+.btn-generate { background: linear-gradient(135deg, var(--gold), #d4b35a); color: var(--navy); font-size: 0.95rem; padding: 0.8rem 2rem; margin-left: auto; }
+.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.35); }
+.btn-outline { background: transparent; border: 1px solid rgba(201,168,76,0.3); color: var(--gold-light); padding: 0.5rem 1.25rem; font-size: 0.82rem; border-radius: 8px; cursor: pointer; font-family: var(--font-body); transition: all 0.3s; }
+.btn-outline:hover { background: var(--gold-dim); }
+
+/* Loading */
+.loading-overlay { position: fixed; inset: 0; background: rgba(10,22,40,0.92); backdrop-filter: blur(12px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.loading-content { text-align: center; }
+.loading-spinner { width: 56px; height: 56px; border: 3px solid var(--navy-mid); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 1.5rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--white); margin-bottom: 0.5rem; }
+.loading-text { color: var(--gray); font-size: 0.85rem; margin-bottom: 1.5rem; }
+.loading-bar { width: 220px; height: 4px; background: var(--navy-mid); border-radius: 2px; margin: 0 auto; overflow: hidden; }
+.loading-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width 0.4s; }
+
+/* Results */
+.results-page { animation: fadeSlideIn 0.6s var(--ease) both; }
+.results-header { text-align: center; margin-bottom: 2rem; padding-top: 1rem; }
+.results-header h2 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 900; color: var(--gold-light); }
+.results-header p { color: var(--gray); margin: 0.3rem 0 1.2rem; font-size: 0.88rem; }
+.results-actions { display: flex; gap: 0.75rem; justify-content: center; }
+.results-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; overflow-x: auto; padding-bottom: 0.5rem; }
+.tab-btn { padding: 0.6rem 1.2rem; border: 1px solid rgba(201,168,76,0.15); border-radius: 10px; background: transparent; color: var(--gray); font-family: var(--font-body); font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.3s; }
+.tab-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light); }
+.tab-btn:hover { border-color: var(--gold); }
+.tab-content { display: none; animation: fadeSlideIn 0.4s var(--ease); }
+.tab-content.active { display: block; }
+
+/* Result Cards */
+.result-card { background: var(--card); border: 1px solid rgba(201,168,76,0.08); border-radius: 14px; padding: 1.75rem; margin-bottom: 1.25rem; }
+.result-card h3 { font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); margin-bottom: 0.85rem; border-bottom: 1px solid rgba(201,168,76,0.1); padding-bottom: 0.65rem; }
+.result-card p { color: var(--gray-light); font-size: 0.88rem; line-height: 1.85; margin-bottom: 0.65rem; }
+.result-card ul { list-style: none; padding: 0; }
+.result-card ul li { padding: 0.45rem 0; color: var(--gray-light); font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.7; }
+.result-card ul li::before { content: '◆ '; color: var(--gold); font-size: 0.6rem; margin-right: 0.4rem; }
+.result-card strong { color: var(--white); }
+.tag-group { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.5rem; }
+.tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.78rem; background: var(--gold-dim); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.2); }
+
+/* Drama Grid */
+.drama-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+.drama-cell { padding: 1rem; border-radius: 10px; background: var(--surface); border-left: 3px solid var(--gray); }
+.drama-cell.c-anxiety { border-left-color: var(--orange); }
+.drama-cell.c-desire { border-left-color: var(--blue); }
+.drama-cell.c-shame { border-left-color: var(--red); }
+.drama-cell.c-glory { border-left-color: var(--gold); }
+.drama-cell h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 0.4rem; }
+.drama-cell.c-anxiety h4 { color: var(--orange); }
+.drama-cell.c-desire h4 { color: var(--blue); }
+.drama-cell.c-shame h4 { color: var(--red); }
+.drama-cell.c-glory h4 { color: var(--gold); }
+.drama-cell p { font-size: 0.82rem; color: var(--gray-light); line-height: 1.7; }
+
+/* SWOT-like grid for content matrix */
+.matrix-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.matrix-cell { padding: 0.85rem; border-radius: 10px; background: var(--surface); }
+.matrix-cell h4 { font-size: 0.75rem; font-weight: 700; color: var(--gold); margin-bottom: 0.35rem; letter-spacing: 0.05em; }
+.matrix-cell p { font-size: 0.78rem; color: var(--gray-light); line-height: 1.6; }
+
+/* Script Card */
+.script-card { padding: 1rem; background: var(--surface); border-radius: 10px; margin-bottom: 0.75rem; }
+.script-card .script-type { font-size: 0.72rem; color: var(--gold); font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 0.06em; }
+.script-row { display: flex; gap: 0.75rem; margin-bottom: 0.4rem; font-size: 0.82rem; }
+.script-time { color: var(--gold); font-weight: 700; min-width: 55px; flex-shrink: 0; }
+.script-module { color: var(--orange); min-width: 55px; flex-shrink: 0; }
+.script-text { color: var(--gray-light); line-height: 1.6; }
+
+/* Slogan */
+.slogan-item { padding: 1rem; background: var(--surface); border-radius: 10px; margin-bottom: 0.65rem; border-left: 3px solid var(--gold); }
+.slogan-item .slogan-text { font-family: var(--font-display); font-size: 1.05rem; color: var(--white); font-weight: 600; }
+.slogan-item .slogan-style { font-size: 0.72rem; color: var(--gray); margin-top: 0.2rem; }
+
+/* Objection Card */
+.objection-card { padding: 1rem; background: var(--surface); border-radius: 10px; margin-bottom: 0.65rem; }
+.objection-card .objection-q { font-size: 0.82rem; color: var(--red); font-weight: 600; margin-bottom: 0.35rem; }
+.objection-card .objection-a { font-size: 0.82rem; color: var(--gray-light); line-height: 1.7; }
+
+/* Content Calendar */
+.calendar-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.78rem; }
+.calendar-table th { background: var(--surface); color: var(--gold); padding: 0.6rem; text-align: center; font-weight: 600; border: 1px solid rgba(201,168,76,0.1); }
+.calendar-table td { padding: 0.5rem; text-align: center; color: var(--gray-light); border: 1px solid rgba(201,168,76,0.06); line-height: 1.5; }
+
+/* Pie Chart */
+.pie-container { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.pie-chart { width: 140px; height: 140px; border-radius: 50%; position: relative; flex-shrink: 0; }
+.pie-legend { flex: 1; min-width: 160px; }
+.legend-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.82rem; color: var(--gray-light); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* CTA Banner */
+.cta-banner { margin-top: 2rem; padding: 1.25rem 1.5rem; background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.05)); border: 1px solid rgba(201,168,76,0.25); border-radius: 14px; text-align: center; }
+.cta-banner p { font-size: 0.85rem; color: var(--gray-light); line-height: 1.8; }
+.cta-banner strong { color: var(--gold); }
+
+/* Print */
+@media print {
+  body { background: #fff; color: #222; }
+  .app-header, .phase-bar, .progress-container, .wizard-container, .wizard-nav, .results-actions, .results-tabs { display: none; }
+  .results-page, .tab-content { display: block !important; }
+  .result-card { border: 1px solid #ddd; break-inside: avoid; }
+  .result-card h3 { color: #8b6914; }
+  .tag { background: #f5f0e0; color: #8b6914; border-color: #d4c48a; }
+  .cta-banner { border-color: #d4c48a; }
+}
+/* Mobile */
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .wizard-step { padding: 1.5rem 1.25rem; }
+  .emotion-cards { grid-template-columns: 1fr; }
+  .radio-group { grid-template-columns: 1fr 1fr; }
+  .drama-grid { grid-template-columns: 1fr; }
+  .matrix-grid { grid-template-columns: 1fr; }
+  .pie-container { flex-direction: column; align-items: center; }
+  .results-tabs { gap: 0.3rem; }
+  .tab-btn { padding: 0.5rem 0.85rem; font-size: 0.78rem; }
+  .app-title { font-size: 1.5rem; }
+  .phase-bar { flex-wrap: wrap; gap: 0.25rem; }
+  .phase-connector { width: 24px; }
+  .step-label { font-size: 0.6rem; }
+  .script-row { flex-direction: column; gap: 0.15rem; }
+  .calendar-table { font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-mark">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <rect x="2" y="2" width="32" height="32" rx="8" stroke="#c9a84c" stroke-width="2"/>
+        <text x="18" y="24" text-anchor="middle" fill="#c9a84c" font-size="16" font-weight="bold" font-family="serif">卖</text>
+      </svg>
+    </div>
+    <h1 class="app-title">老电AI助理</h1>
+    <p class="app-subtitle">说对卖点 · 内容资产三步法</p>
+    <p class="app-tagline">找对人 → 做对货 → 造好场</p>
+  </header>
+
+  <!-- Phase Indicator -->
+  <div class="phase-bar" id="phaseBar">
+    <div class="phase-item active" data-phase="1">
+      <span class="phase-icon">人</span>
+      <span class="phase-label">找对人</span>
+    </div>
+    <div class="phase-connector"><span></span></div>
+    <div class="phase-item" data-phase="2">
+      <span class="phase-icon">货</span>
+      <span class="phase-label">做对货</span>
+    </div>
+    <div class="phase-connector"><span></span></div>
+    <div class="phase-item" data-phase="3">
+      <span class="phase-icon">场</span>
+      <span class="phase-label">造好场</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-container" id="progressContainer">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-steps">
+      <div class="step-indicator active" data-step="1"><span class="step-num">1</span><span class="step-label">怕/爽/秀</span></div>
+      <div class="step-indicator" data-step="2"><span class="step-num">2</span><span class="step-label">内心戏</span></div>
+      <div class="step-indicator" data-step="3"><span class="step-num">3</span><span class="step-label">微热销</span></div>
+      <div class="step-indicator" data-step="4"><span class="step-num">4</span><span class="step-label">价值翻译</span></div>
+      <div class="step-indicator" data-step="5"><span class="step-num">5</span><span class="step-label">卖点提炼</span></div>
+      <div class="step-indicator" data-step="6"><span class="step-num">6</span><span class="step-label">品牌人格</span></div>
+      <div class="step-indicator" data-step="7"><span class="step-num">7</span><span class="step-label">内容规划</span></div>
+    </div>
+  </div>
+
+  <!-- Wizard Steps Container -->
+  <div class="wizard-container">
+
+    <!-- Step 1: 怕/爽/秀 + 基本信息 -->
+    <div class="wizard-step active" id="step1">
+      <div class="step-header">
+        <span class="step-badge">找对人 · 工具一</span>
+        <h2>怕/爽/秀 — 三种掏钱心情</h2>
+        <p>全天下消费者掏钱那一刻，只有三种心情。不是找人群，是找「掏钱那一刻的心情」。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label for="brandName">你的品牌/项目名称 <em>*</em></label><input type="text" id="brandName" placeholder="例：XX碳纤维登山杖"></div>
+        <div class="form-group"><label for="industry">你的行业 <em>*</em></label><select id="industry"><option value="">请选择</option><option value="餐饮美食">餐饮美食</option><option value="教育培训">教育培训</option><option value="健康养生">健康养生</option><option value="美妆护肤">美妆护肤</option><option value="母婴亲子">母婴亲子</option><option value="家居生活">家居生活</option><option value="科技数码">科技数码</option><option value="服装穿搭">服装穿搭</option><option value="运动户外">运动户外</option><option value="宠物">宠物</option><option value="其他">其他</option></select><input type="text" id="industryCustom" class="hidden" placeholder="请输入你的行业"></div>
+        <div class="form-group full-width"><label for="productDesc">一句话描述你的产品/服务 <em>*</em></label><input type="text" id="productDesc" placeholder="例：用FINC碳纤维做的超轻登山杖"></div>
+
+        <div class="form-group full-width divider-top">
+          <label>你的客户掏钱那一刻，哪种心情最强烈？ <em>*</em></label>
+          <div class="emotion-cards" id="emotionGroup">
+            <label class="emotion-card">
+              <input type="radio" name="mainEmotion" value="怕">
+              <div class="emotion-inner">
+                <span class="emotion-emoji">😨</span>
+                <strong>怕</strong>
+                <span class="emotion-desc">怕老、怕丑、怕生病、怕孩子比别人差、怕买错吃亏</span>
+              </div>
+            </label>
+            <label class="emotion-card">
+              <input type="radio" name="mainEmotion" value="爽">
+              <div class="emotion-inner">
+                <span class="emotion-emoji">😎</span>
+                <strong>爽</strong>
+                <span class="emotion-desc">想犒劳自己、想偷懒、想舒服一点、想少操点心</span>
+              </div>
+            </label>
+            <label class="emotion-card">
+              <input type="radio" name="mainEmotion" value="秀">
+              <div class="emotion-inner">
+                <span class="emotion-emoji">✨</span>
+                <strong>秀</strong>
+                <span class="emotion-desc">想让别人看到品味、能力、身份、与众不同</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="form-group full-width"><label for="fearScene">你的客户在掏钱之前，最怕什么？（具体到一个场景） <em>*</em></label><textarea id="fearScene" rows="2" placeholder="例：怕膝盖受伤后再也不能爬山了"></textarea></div>
+        <div class="form-group full-width"><label for="coolMoment">用了你的产品之后，哪一刻会觉得"真爽"？ <em>*</em></label><textarea id="coolMoment" rows="2" placeholder="例：背着超轻装备轻松登顶，膝盖一点都不疼"></textarea></div>
+        <div class="form-group full-width"><label for="showOff">买了你的东西，他会不会想发朋友圈？想表达什么？</label><textarea id="showOff" rows="2" placeholder="例：在山顶晒照，配文'轻装上阵，山顶见'，秀的是户外达人的身份"></textarea></div>
+      </div>
+    </div>
+
+    <!-- Step 2: 内心戏 -->
+    <div class="wizard-step" id="step2">
+      <div class="step-header">
+        <span class="step-badge">找对人 · 工具二</span>
+        <h2>内心戏 — 找到用户脑子里那出戏</h2>
+        <p>你的目标用户，每天脑子里都在上演一出戏。这出戏有四个角色。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width inner-drama-card drama-anxiety">
+          <label for="anxiety"><span class="drama-tag">😰 焦虑</span>他此刻最担心什么？睡不着觉的时候在想什么？ <em>*</em></label>
+          <textarea id="anxiety" rows="2" placeholder="例：担心膝盖越来越差，以后连楼梯都爬不动"></textarea>
+        </div>
+        <div class="form-group full-width inner-drama-card drama-desire">
+          <label for="desire"><span class="drama-tag">🌟 渴望</span>如果有一个魔法棒，他最想变成什么样？ <em>*</em></label>
+          <textarea id="desire" rows="2" placeholder="例：60岁还能轻松登顶，成为朋友圈里最能走的那个人"></textarea>
+        </div>
+        <div class="form-group full-width inner-drama-card drama-shame">
+          <label for="shame"><span class="drama-tag">😣 狼狈</span>他最不想被人看到的状态是什么？ <em>*</em></label>
+          <textarea id="shame" rows="2" placeholder="例：爬到一半膝盖疼得走不动，被同伴等，拖后腿的感觉"></textarea>
+        </div>
+        <div class="form-group full-width inner-drama-card drama-glory">
+          <label for="glory"><span class="drama-tag">👑 荣光</span>他最想被人看到的状态是什么？ <em>*</em></label>
+          <textarea id="glory" rows="2" placeholder="例：在山顶大口呼吸，朋友说'你体力真好'"></textarea>
+        </div>
+        <div class="form-group full-width highlight-box">
+          <label>关键动作：你的产品要把他从"狼狈"带到"荣光"。写出这句话：</label>
+          <p class="template-hint">"我的客户现在的状态是[狼狈]，他渴望变成[荣光]，我的产品是让他实现这个转变的[关键道具]。"</p>
+          <textarea id="transformSentence" rows="2" placeholder="把上面的模板填完整..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: 微热销 -->
+    <div class="wizard-step" id="step3">
+      <div class="step-header">
+        <span class="step-badge">找对人 · 工具三</span>
+        <h2>微热销 — 锁定最小可行市场</h2>
+        <p>从"讨好所有人"转向"深深读懂一个人"。当你成为一个人命运剧本中不可或缺的角色，所有"同剧本人"都会被你吸引。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width"><label for="preciseUser">你的最小可行市场是谁？（用一句话描述一个具体的人，不要说"25-45岁女性"） <em>*</em></label><textarea id="preciseUser" rows="2" placeholder="例：刚生完二胎、重返职场、觉得自己又胖又丑又焦虑的妈妈"></textarea></div>
+        <div class="form-group full-width"><label for="secretPain">这个人最隐秘的痛点是什么？（越具体越好，他不好意思说出口的那种） <em>*</em></label><textarea id="secretPain" rows="2" placeholder="例：不敢照镜子，觉得自己已经不是那个自信的自己了"></textarea></div>
+        <div class="form-group full-width"><label for="onlyAnswer">你怎么成为他心中的"唯一答案"？ <em>*</em></label><textarea id="onlyAnswer" rows="2" placeholder="例：不是帮你减肥，是帮你穿回生孩子前的那条牛仔裤"></textarea></div>
+        <div class="form-group full-width"><label for="sameScript">从这一个人出发，"同剧本人"还有谁？</label><textarea id="sameScript" rows="2" placeholder="例：产后妈妈、久坐办公室的职场女性、想重拾自信的中年女性..."></textarea></div>
+      </div>
+      <div class="phase-end-notice">
+        <span class="phase-end-icon">✓</span>
+        <span>完成「找对人」阶段后，将生成《你的用户内心戏画像》</span>
+      </div>
+    </div>
+
+    <!-- Step 4: 价值创造三步法 -->
+    <div class="wizard-step" id="step4">
+      <div class="step-header">
+        <span class="step-badge">做对货 · 工具四</span>
+        <h2>价值创造三步法 — 从物理功能到心理价值</h2>
+        <p>你不是在卖一个东西，你是在卖一个"更理想的自己"。物理功能是基础，但不是掏钱的理由。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="physicalFunc">物理功能：你的产品的参数/成分/技术是什么？ <em>*</em></label>
+          <textarea id="physicalFunc" rows="2" placeholder="例：FINC碳纤维材质，重量185g，三节折叠"></textarea>
+          <span class="field-hint">这是基础，但不能当卖点说</span>
+        </div>
+        <div class="form-group full-width">
+          <label for="funcBenefit">功能利益：用了之后具体会怎样？ <em>*</em></label>
+          <textarea id="funcBenefit" rows="2" placeholder="例：登山更轻松，膝盖不受伤，折叠后放进背包"></textarea>
+          <span class="field-hint">用户能感知的具体变化</span>
+        </div>
+        <div class="form-group full-width">
+          <label for="psychValue">心理价值：用了之后他觉得自己是什么样的人？ <em>*</em></label>
+          <textarea id="psychValue" rows="2" placeholder="例：山顶独家风景的入场券——'我是那种能轻装登顶的人'"></textarea>
+          <span class="field-hint">这才是真正让他掏钱的理由</span>
+        </div>
+        <div class="form-group full-width">
+          <label for="keyProp">你的产品在用户故事里，是什么"关键道具"？</label>
+          <textarea id="keyProp" rows="2" placeholder="例：灰姑娘的水晶鞋——有了它，膝盖不好的人也能征服高山"></textarea>
+          <span class="field-hint">每个好故事里都有一个关键道具，你的产品就是那个道具</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: 非买不可的理由 + 异议处理 -->
+    <div class="wizard-step" id="step5">
+      <div class="step-header">
+        <span class="step-badge">做对货 · 工具五&六</span>
+        <h2>非买不可的理由 + 异议处理</h2>
+        <p>一句话，让目标客户听完觉得"这就是我要的"。再准备好应对"太贵了""我再想想"的话术。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width highlight-box">
+          <label>提炼公式：对于[谁]来说，[你的产品]是[什么]，因为[只有你能给的东西]。</label>
+          <textarea id="mustBuyReason" rows="3" placeholder="例：对于膝盖不好但热爱登山的人来说，XX登山杖是'山顶独家风景的入场券'，因为只有它能让你在零负担的情况下征服任何一座山。"></textarea>
+        </div>
+        <div class="form-group full-width"><label for="competitors">你的主要竞争对手是谁？（最多3个）</label><input type="text" id="competitors" placeholder="例：品牌A、品牌B、品牌C"></div>
+        <div class="form-group full-width"><label for="uniqueDiff">你和竞品最关键的区别是什么？（只说一个最核心的）</label><textarea id="uniqueDiff" rows="2" placeholder="例：市面上碳纤维登山杖很多，但只有我们用FINC碳纤维+独家减震结构，膝盖冲击减少60%"></textarea></div>
+        <div class="form-group full-width"><label for="socialProof">你有什么背书/案例？（客户评价、数据、荣誉等）</label><textarea id="socialProof" rows="2" placeholder="例：2000+户外爱好者实测好评，复购率35%，登山社区推荐Top1"></textarea></div>
+      </div>
+      <div class="phase-end-notice">
+        <span class="phase-end-icon">✓</span>
+        <span>完成「做对货」阶段后，将生成《你的产品凭什么让人买单》</span>
+      </div>
+    </div>
+
+    <!-- Step 6: 品牌人格 -->
+    <div class="wizard-step" id="step6">
+      <div class="step-header">
+        <span class="step-badge">造好场 · 工具七（上）</span>
+        <h2>品牌故事 & 品牌人格</h2>
+        <p>场不是渠道，是用户从"看见你"到"买下你"到"帮你说话"的整个体验路径。先定好你的品牌灵魂。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width"><label for="whyStart">品牌故事·起因：你为什么做这件事？（不是"看到市场机会"，而是"我遇到了一个不合理的现象"） <em>*</em></label><textarea id="whyStart" rows="2" placeholder="例：我自己膝盖受过伤，发现市面上的登山杖要么太重要么不减震..."></textarea></div>
+        <div class="form-group full-width"><label for="belief">品牌故事·信念：你相信什么？（这是你和竞品最根本的区别） <em>*</em></label><textarea id="belief" rows="2" placeholder="例：我相信每个人都有权利轻松站在山顶，不应该被装备限制"></textarea></div>
+        <div class="form-group full-width"><label for="brandPersona">你的品牌像一个什么样的人在说话？和客户是什么关系？</label><textarea id="brandPersona" rows="2" placeholder="例：像一个资深户外老炮儿，是客户的户外领路人/老朋友"></textarea></div>
+        <div class="form-group full-width"><label for="brandTaboo">你的品牌绝对不会说什么？（列3-5个禁区）</label><textarea id="brandTaboo" rows="2" placeholder="例：不吹嘘、不贬低对手、不用'全网最低价'、不虚假承诺、不说专业术语"></textarea></div>
+      </div>
+    </div>
+
+    <!-- Step 7: 内容渠道 -->
+    <div class="wizard-step" id="step7">
+      <div class="step-header">
+        <span class="step-badge">造好场 · 工具七-十</span>
+        <h2>内容规划 & 渠道选择</h2>
+        <p>所有触点传递同一个信息，每个内容都在强化同一个"非买不可的理由"。</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>你的主要内容渠道是哪些？ <em>*</em></label>
+          <div class="chip-group" id="channelGroup">
+            <label class="chip"><input type="checkbox" value="抖音"><span>抖音</span></label>
+            <label class="chip"><input type="checkbox" value="小红书"><span>小红书</span></label>
+            <label class="chip"><input type="checkbox" value="视频号"><span>视频号</span></label>
+            <label class="chip"><input type="checkbox" value="快手"><span>快手</span></label>
+            <label class="chip"><input type="checkbox" value="微信公众号"><span>微信公众号</span></label>
+            <label class="chip"><input type="checkbox" value="朋友圈"><span>朋友圈</span></label>
+            <label class="chip"><input type="checkbox" value="直播"><span>直播</span></label>
+            <label class="chip"><input type="checkbox" value="线下"><span>线下门店/活动</span></label>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label>你目前的内容产出能力？ <em>*</em></label>
+          <div class="radio-group" id="contentCapacity">
+            <label class="radio-card"><input type="radio" name="capacity" value="低"><span class="radio-label">每周1-2条</span></label>
+            <label class="radio-card"><input type="radio" name="capacity" value="中"><span class="radio-label">每周3-5条</span></label>
+            <label class="radio-card"><input type="radio" name="capacity" value="高"><span class="radio-label">每天1条+</span></label>
+          </div>
+        </div>
+        <div class="form-group full-width"><label for="shareWorthy">客户收到/使用你的产品时，有没有一个"想拍照发朋友圈"的时刻？如果没有，你能创造什么？</label><textarea id="shareWorthy" rows="2" placeholder="例：开箱有手写感谢卡+山峰明信片，很多人收到就拍照了"></textarea></div>
+        <div class="form-group full-width"><label for="oneLineRec">如果客户想推荐你，帮他准备一句话推荐语：</label><input type="text" id="oneLineRec" placeholder="例：膝盖不好还想爬山？试试XX，轻到感觉没拿东西"></input></div>
+      </div>
+      <div class="phase-end-notice">
+        <span class="phase-end-icon">✓</span>
+        <span>完成「造好场」阶段后，将生成《你的内容资产作战地图》</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="wizard-nav" id="wizardNav">
+      <button class="btn btn-back hidden" id="btnBack" onclick="prevStep()">← 上一步</button>
+      <button class="btn btn-next" id="btnNext" onclick="nextStep()">下一步 →</button>
+      <button class="btn btn-generate hidden" id="btnGenerate" onclick="generatePlan()">✦ 生成我的内容资产方案</button>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <h3 class="loading-title">老电AI助理分析中</h3>
+      <p class="loading-text" id="loadingText">正在解析你的「怕/爽/秀」...</p>
+      <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Results Page -->
+  <div class="results-page hidden" id="resultsPage">
+    <div class="results-header">
+      <h2 id="resultTitle">内容资产方案</h2>
+      <p id="resultSubtitle">基于「内容资产三步法」生成</p>
+      <div class="results-actions">
+        <button class="btn btn-outline" onclick="window.print()">🖨 打印方案</button>
+        <button class="btn btn-outline" onclick="restartWizard()">↻ 重新开始</button>
+      </div>
+    </div>
+    <div class="results-tabs">
+      <button class="tab-btn active" data-tab="persona" onclick="switchTab('persona')">用户内心戏画像</button>
+      <button class="tab-btn" data-tab="product" onclick="switchTab('product')">产品凭什么让人买单</button>
+      <button class="tab-btn" data-tab="content" onclick="switchTab('content')">内容资产作战地图</button>
+    </div>
+    <div class="tab-content active" id="tab-persona"></div>
+    <div class="tab-content" id="tab-product"></div>
+    <div class="tab-content" id="tab-content"></div>
+    <div class="cta-banner" id="ctaBanner">
+      <p>以上方案由AI根据「说对卖点·内容资产三步法」生成，如需更深度的一对一全案服务，可联系「老电说对卖点」获取 <strong>49,800元全案服务</strong> 详情。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 7;
+const stepPhase = {1:1,2:1,3:1,4:2,5:2,6:3,7:3};
+
+document.getElementById('industry').addEventListener('change', function() {
+  document.getElementById('industryCustom').classList.toggle('hidden', this.value !== '其他');
+});
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (currentStep / totalSteps * 100) + '%';
+  document.querySelectorAll('.step-indicator').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i + 1 === currentStep) el.classList.add('active');
+    else if (i + 1 < currentStep) el.classList.add('done');
+  });
+  // Phase bar
+  const phase = stepPhase[currentStep];
+  document.querySelectorAll('.phase-item').forEach(el => {
+    const p = parseInt(el.dataset.phase);
+    el.classList.remove('active','done');
+    if (p === phase) el.classList.add('active');
+    else if (p < phase) el.classList.add('done');
+  });
+  document.getElementById('btnBack').classList.toggle('hidden', currentStep === 1);
+  document.getElementById('btnNext').classList.toggle('hidden', currentStep === totalSteps);
+  document.getElementById('btnGenerate').classList.toggle('hidden', currentStep !== totalSteps);
+}
+
+function showStep(n) {
+  document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  updateProgress();
+}
+
+function nextStep() { if (currentStep < totalSteps) { currentStep++; showStep(currentStep); window.scrollTo({top:0,behavior:'smooth'}); } }
+function prevStep() { if (currentStep > 1) { currentStep--; showStep(currentStep); } }
+
+function gv(id) { return document.getElementById(id)?.value?.trim() || ''; }
+function gr(name) { const r = document.querySelector('input[name="'+name+'"]:checked'); return r ? r.value : ''; }
+function gc(id) { return Array.from(document.querySelectorAll('#'+id+' input:checked')).map(c => c.value); }
+
+function getFormData() {
+  return {
+    brandName: gv('brandName'),
+    industry: gv('industry') === '其他' ? gv('industryCustom') : gv('industry'),
+    productDesc: gv('productDesc'),
+    mainEmotion: gr('mainEmotion'),
+    fearScene: gv('fearScene'), coolMoment: gv('coolMoment'), showOff: gv('showOff'),
+    anxiety: gv('anxiety'), desire: gv('desire'), shame: gv('shame'), glory: gv('glory'),
+    transformSentence: gv('transformSentence'),
+    preciseUser: gv('preciseUser'), secretPain: gv('secretPain'),
+    onlyAnswer: gv('onlyAnswer'), sameScript: gv('sameScript'),
+    physicalFunc: gv('physicalFunc'), funcBenefit: gv('funcBenefit'),
+    psychValue: gv('psychValue'), keyProp: gv('keyProp'),
+    mustBuyReason: gv('mustBuyReason'), competitors: gv('competitors'),
+    uniqueDiff: gv('uniqueDiff'), socialProof: gv('socialProof'),
+    whyStart: gv('whyStart'), belief: gv('belief'),
+    brandPersona: gv('brandPersona'), brandTaboo: gv('brandTaboo'),
+    channels: gc('channelGroup'), capacity: gr('capacity'),
+    shareWorthy: gv('shareWorthy'), oneLineRec: gv('oneLineRec')
+  };
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function restartWizard() {
+  document.getElementById('resultsPage').classList.add('hidden');
+  document.querySelector('.wizard-container').classList.remove('hidden');
+  document.getElementById('progressContainer').classList.remove('hidden');
+  document.getElementById('phaseBar').classList.remove('hidden');
+  document.getElementById('wizardNav').classList.remove('hidden');
+  currentStep = 1; showStep(1); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function generatePlan() {
+  const d = getFormData();
+  if (!d.brandName || !d.industry || !d.productDesc || !d.mainEmotion) {
+    alert('请至少填写品牌名称、行业、产品描述，并选择主导心情（怕/爽/秀）'); return;
+  }
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.remove('hidden');
+  const msgs = ['正在解析你的「怕/爽/秀」...','深度分析用户内心戏...','锁定最小可行市场...','翻译物理功能→心理价值...','提炼非买不可的理由...','构建四大内容资产...','生成视频脚本与选题矩阵...','组装内容资产作战地图...'];
+  let mi = 0, barEl = document.getElementById('loadingBarFill'), textEl = document.getElementById('loadingText');
+  const iv = setInterval(() => { mi++; if(mi<msgs.length){textEl.textContent=msgs[mi];} barEl.style.width=((mi+1)/msgs.length*100)+'%'; }, 400);
+  setTimeout(() => {
+    clearInterval(iv); overlay.classList.add('hidden');
+    document.querySelector('.wizard-container').classList.add('hidden');
+    document.getElementById('progressContainer').classList.add('hidden');
+    document.getElementById('phaseBar').classList.add('hidden');
+    document.getElementById('wizardNav').classList.add('hidden');
+    renderResults(d);
+    document.getElementById('resultsPage').classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }, 3200);
+}
+
+/* ========== RESULT GENERATION ENGINE ========== */
+
+function renderResults(d) {
+  const e = d.mainEmotion;
+  const emotionRole = {'怕':'消除恐惧的保护者','爽':'制造快感的犒赏','秀':'彰显身份的符号'};
+  const emotionEmoji = {'怕':'😨','爽':'😎','秀':'✨'};
+
+  document.getElementById('resultTitle').textContent = '「' + d.brandName + '」内容资产方案';
+  document.getElementById('resultSubtitle').textContent = d.industry + ' · 主导心情：' + e + ' ' + (emotionEmoji[e]||'');
+
+  renderTab1(d, e, emotionRole);
+  renderTab2(d, e);
+  renderTab3(d, e);
+}
+
+/* --- Tab 1: 用户内心戏画像 --- */
+function renderTab1(d, e, emotionRole) {
+  const role = emotionRole[e] || '关键道具';
+  document.getElementById('tab-persona').innerHTML = `
+    <div class="result-card"><h3>怕/爽/秀 分析</h3>
+    <p><strong>主导掏钱心情：${e} ${e==='怕'?'😨':e==='爽'?'😎':'✨'}</strong></p>
+    <p><strong>怕：</strong>${d.fearScene || '（未填写）'}</p>
+    <p><strong>爽：</strong>${d.coolMoment || '（未填写）'}</p>
+    <p><strong>秀：</strong>${d.showOff || '（未填写）'}</p>
+    <p style="margin-top:0.5rem;color:var(--gold-light)">你的产品在用户掏钱那一刻，充当的角色是：<strong>${role}</strong></p></div>
+
+    <div class="result-card"><h3>用户内心戏四维画像</h3>
+    <div class="drama-grid">
+      <div class="drama-cell c-anxiety"><h4>😰 焦虑</h4><p>${d.anxiety || '他此刻最担心的事情...'}</p></div>
+      <div class="drama-cell c-desire"><h4>🌟 渴望</h4><p>${d.desire || '他最想要的理想状态...'}</p></div>
+      <div class="drama-cell c-shame"><h4>😣 狼狈</h4><p>${d.shame || '他最不想被人看到的状态...'}</p></div>
+      <div class="drama-cell c-glory"><h4>👑 荣光</h4><p>${d.glory || '他最想被人看到的状态...'}</p></div>
+    </div>
+    ${d.transformSentence ? '<p style="margin-top:1rem;padding:0.75rem;background:var(--gold-dim);border-radius:8px;font-size:0.88rem;color:var(--gold-light)"><strong>关键转变：</strong>'+d.transformSentence+'</p>' : ''}</div>
+
+    <div class="result-card"><h3>最小可行市场画像</h3>
+    <p><strong>精准用户：</strong>${d.preciseUser || '（建议用一句话描述一个具体的人）'}</p>
+    <p><strong>隐秘痛点：</strong>${d.secretPain || '（他不好意思说出口的问题）'}</p>
+    <p><strong>唯一答案：</strong>${d.onlyAnswer || '（你怎么成为他心中的唯一解）'}</p>
+    <p><strong>同剧本人群：</strong>${d.sameScript || '从这一个人出发，向外扩展...'}</p>
+    <p style="margin-top:0.75rem;font-size:0.82rem;color:var(--gray)">检验标准：把上面的描述念给你的目标用户听，他会不会说"你怎么知道的？"如果不会，说明还不够深。</p></div>`;
+}
+
+/* --- Tab 2: 产品凭什么让人买单 --- */
+function renderTab2(d, e) {
+  const elevator = generateElevatorPitch(d, e);
+  const objections = generateObjections(d, e);
+
+  document.getElementById('tab-product').innerHTML = `
+    <div class="result-card"><h3>价值翻译：物理功能 → 心理价值</h3>
+    <div class="drama-grid" style="grid-template-columns:1fr;">
+      <div class="drama-cell" style="border-left-color:var(--gray)"><h4 style="color:var(--gray)">物理功能（基础）</h4><p>${d.physicalFunc || '产品参数/成分/技术'}</p></div>
+      <div class="drama-cell" style="border-left-color:var(--blue)"><h4 style="color:var(--blue)">功能利益（感知）</h4><p>${d.funcBenefit || '用了之后的具体变化'}</p></div>
+      <div class="drama-cell" style="border-left-color:var(--gold)"><h4 style="color:var(--gold)">心理价值（掏钱的理由）</h4><p>${d.psychValue || '他觉得自己变成了什么样的人'}</p></div>
+    </div>
+    ${d.keyProp ? '<p style="margin-top:0.75rem;font-size:0.85rem;color:var(--gray-light)"><strong>关键道具定位：</strong>'+d.keyProp+'</p>' : ''}</div>
+
+    <div class="result-card"><h3>非买不可的理由</h3>
+    <div class="slogan-item" style="border-left-color:var(--gold);"><div class="slogan-text">${d.mustBuyReason || '对于['+d.preciseUser+']来说，'+d.brandName+'是[他的关键道具]，因为[只有你能给的东西]。'}</div></div>
+    ${d.uniqueDiff ? '<p style="margin-top:0.5rem;"><strong>关键差异点：</strong>'+d.uniqueDiff+'</p>' : ''}
+    ${d.socialProof ? '<p><strong>信任背书：</strong>'+d.socialProof+'</p>' : ''}</div>
+
+    <div class="result-card"><h3>30秒电梯话术（基于「${e}」）</h3>
+    <div class="script-card"><div class="script-type">主导心情：${e}</div>
+    <p style="font-size:0.88rem;color:var(--gray-light);line-height:1.85;">${elevator}</p></div></div>
+
+    <div class="result-card"><h3>一句话卖点（10-15字）</h3>
+    ${generateOneLiners(d, e)}</div>
+
+    <div class="result-card"><h3>成交异议处理话术</h3>${objections}</div>`;
+}
+
+function generateElevatorPitch(d, e) {
+  const brand = d.brandName;
+  const proof = d.socialProof || '大量用户好评';
+  if (e === '怕') {
+    return '你有没有遇到过这种情况——' + (d.fearScene || '担心问题越来越严重') + '？很多人以为靠忍一忍就能过去，其实关键是' + (d.funcBenefit || '找到真正解决问题的方案') + '。我们的' + brand + '专门解决这个问题，' + (d.physicalFunc || '用专业的方法') + '。已经有' + proof + '，用完都说"早该用了"。';
+  } else if (e === '爽') {
+    return (d.coolMoment || '那种轻松又舒服的感觉') + '——这就是用了' + brand + '之后的感觉。你什么都不用管，' + (d.funcBenefit || '它帮你把麻烦事都搞定了') + '。你要做的就是享受' + (d.psychValue || '那个让你爽到的瞬间') + '。';
+  } else {
+    return (d.showOff || '想象一下，朋友都投来羡慕的目光') + '。朋友问你在哪买的，你说' + brand + '。他去搜，发现' + (d.uniqueDiff || '这个品牌确实不一样') + '——因为' + (d.psychValue || '用这个的人，就是不一样') + '。';
+  }
+}
+
+function generateOneLiners(d, e) {
+  const b = d.brandName;
+  let slogans = [];
+  if (e === '怕') {
+    slogans = [
+      { text: b + '，让你不再怕', style: '消除恐惧型' },
+      { text: '有' + b + '，放心' + (d.industry||'生活').substring(0,2), style: '安心保障型' },
+      { text: b + '，' + (d.funcBenefit||'解决问题').substring(0,6) + '的底气', style: '赋能型' }
+    ];
+  } else if (e === '爽') {
+    slogans = [
+      { text: b + '，懒人的' + (d.industry||'好物').substring(0,2) + '神器', style: '爽感型' },
+      { text: '用' + b + '，对自己好一点', style: '犒赏型' },
+      { text: b + '，让' + (d.funcBenefit||'生活').substring(0,4) + '变简单', style: '轻松型' }
+    ];
+  } else {
+    slogans = [
+      { text: b + '，' + (d.industry||'品味').substring(0,2) + '圈的身份证', style: '身份型' },
+      { text: '懂的人都在用' + b, style: '圈层型' },
+      { text: b + '，你值得被看见', style: '彰显型' }
+    ];
+  }
+  return slogans.map(s => '<div class="slogan-item"><div class="slogan-text">「'+s.text+'」</div><div class="slogan-style">'+s.style+'</div></div>').join('');
+}
+
+function generateObjections(d, e) {
+  const brand = d.brandName;
+  const items = [
+    { q: '客户说"太贵了"', a: e==='怕' ? '不是贵不贵的问题，是你怕花了钱没效果对吧？我给你看——'+( d.socialProof||'我们的客户实测数据')+'' : e==='爽' ? '你算一下，每天合下来也就一杯奶茶的钱，换来的是'+(d.coolMoment||'那种舒服的感觉')+'，值不值？' : (d.competitors?'市面上'+d.competitors.split('、')[0]+'也差不多价格，':'同类产品价格差不多，')+'但你拿出去，别人一看就知道不一样。' },
+    { q: '客户说"我再想想"', a: e==='怕' ? '理解，你主要是担心什么？（帮他说出他的怕：'+(d.fearScene||'他最担心的那件事')+'）' : e==='爽' ? '没关系，不过现在入手有福利，你可以先体验一下，不满意随时沟通。' : '好，不急。不过这个'+(d.uniqueDiff?d.uniqueDiff.substring(0,15):'限量款')+'，到时候可能就没了。' },
+    { q: '客户说"别人家也有"', a: '对，看起来类似。但关键区别是——'+(d.uniqueDiff || d.keyProp || '我们有独家的解决方案，这是别人给不了的')+'。' }
+  ];
+  return items.map(i => '<div class="objection-card"><div class="objection-q">'+i.q+'</div><div class="objection-a">'+i.a+'</div></div>').join('');
+}
+
+/* --- Tab 3: 内容资产作战地图 --- */
+function renderTab3(d, e) {
+  const brand = d.brandName;
+  const scripts = generateVideoScripts(d, e);
+  const matrix = generateContentMatrix(d, e);
+  const calendar = generateCalendar();
+
+  document.getElementById('tab-content').innerHTML = `
+    <div class="result-card"><h3>品牌故事 & 人格设定</h3>
+    <p><strong>起因（为什么做）：</strong>${d.whyStart || '创始人发现了一个不合理的现象...'}</p>
+    <p><strong>信念（你相信什么）：</strong>${d.belief || '每个人都值得更好的解决方案'}</p>
+    <p><strong>品牌人格：</strong>${d.brandPersona || '像一个懂行的朋友在说话'}</p>
+    ${d.brandTaboo ? '<p><strong>品牌禁区：</strong>'+d.brandTaboo+'</p>' : ''}
+    <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--gray)">方法：用一个让人记住的具体做法来讲品牌故事。成果：一个真实的客户故事。</p></div>
+
+    <div class="result-card"><h3>四大内容资产体系</h3>
+    <div class="pie-container">
+      <div class="pie-chart" style="background:conic-gradient(var(--gold) 0% 20%, var(--blue) 20% 60%, var(--green) 60% 85%, var(--orange) 85% 100%);"></div>
+      <div class="pie-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>品牌内容 20%「这个品牌懂我」</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>产品内容 40%「这东西确实不一样」</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>场景内容 25%「这就是我想要的生活」</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span>传播内容 15%「说得太对了，转给朋友」</div>
+      </div>
+    </div></div>
+
+    <div class="result-card"><h3>内容选题矩阵（怕/爽/秀 × 四大资产）</h3>
+    <p style="font-size:0.82rem;color:var(--gray);margin-bottom:0.5rem;">每月从下面12个格子各选1-2个题目，就是一个月的内容日历。</p>
+    ${matrix}</div>
+
+    <div class="result-card"><h3>月度内容日历（参考）</h3>
+    <p style="font-size:0.82rem;color:var(--gray);margin-bottom:0.5rem;">基于你的产出能力（${d.capacity==='高'?'每天1条+':d.capacity==='中'?'每周3-5条':'每周1-2条'}），以下是推荐排期：</p>
+    ${calendar}</div>
+
+    <div class="result-card"><h3>3条核心视频脚本</h3>
+    <p style="font-size:0.82rem;color:var(--gray);margin-bottom:0.75rem;">按照「说对卖点」万能脚本结构，为你生成3种不同类型的视频脚本：</p>
+    ${scripts}</div>
+
+    <div class="result-card"><h3>用户势能放大策略</h3>
+    <ul>
+      <li><strong>制造"秀"的素材：</strong>${d.shareWorthy || '给客户一个值得发朋友圈的瞬间/物件/体验，让他收到产品的那一刻就想拍照'}</li>
+      <li><strong>降低"说"的门槛：</strong>帮客户准备好一句话推荐语——「${d.oneLineRec || d.brandName+'，试过就知道'}」，或者给他一张可以直接转发的图片/卡片</li>
+      <li><strong>奖励"带"的行为：</strong>不是给钱，是给身份感和实用价值。让推荐者觉得"我是在帮朋友"，不是"我在帮商家卖东西"</li>
+    </ul>
+    ${d.channels.length ? '<p style="margin-top:0.75rem;"><strong>重点渠道：</strong>'+d.channels.join('、')+'</p>' : ''}</div>`;
+}
+
+function generateContentMatrix(d, e) {
+  const b = d.brandName;
+  const fear = d.fearScene ? d.fearScene.substring(0,10) : '痛点场景';
+  const cool = d.coolMoment ? d.coolMoment.substring(0,10) : '爽的瞬间';
+  const show = d.showOff ? d.showOff.substring(0,10) : '值得秀的时刻';
+  const ind = d.industry || '行业';
+
+  const cells = [
+    ['品牌×怕', '"我创业是因为看到太多人被'+ind+'的坑害了"'],
+    ['品牌×爽', '"我们团队最爽的时刻，是看到客户说'+( d.socialProof?d.socialProof.substring(0,8):'真好用')+'"'],
+    ['品牌×秀', '"我们的客户都是'+(d.preciseUser?d.preciseUser.substring(0,10):'懂生活的人')+'"'],
+    ['产品×怕', '"如果你还在用旧方案，你可能不知道'+ fear+'"'],
+    ['产品×爽', '"用了'+b+'之后，你再也不用'+(d.fearScene?d.fearScene.substring(0,8):'操心这事')+'"'],
+    ['产品×秀', '"'+b+'用户的朋友圈，长这样"'],
+    ['场景×怕', '"'+fear+'……你是不是也这样？"'],
+    ['场景×爽', '"'+ cool+'——用了'+b+'之后的日常"'],
+    ['场景×秀', '"'+ show+'，她的秘密是'+b+'"'],
+    ['传播×怕', '"'+ind+'最大的坑是什么？"'],
+    ['传播×爽', '"3个方法让你的'+ ind+'体验变轻松"'],
+    ['传播×秀', '"为什么'+(d.preciseUser?d.preciseUser.substring(0,8):'聪明人')+'都在用这种方案？"']
+  ];
+
+  let html = '<div class="matrix-grid">';
+  cells.forEach(([title, content]) => {
+    html += '<div class="matrix-cell"><h4>'+title+'</h4><p>'+content+'</p></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function generateCalendar() {
+  const weeks = [
+    ['产品×怕','场景×爽','品牌×秀','传播×怕'],
+    ['产品×爽','场景×怕','产品×秀','传播×爽'],
+    ['品牌×怕','产品×怕','场景×爽','传播×秀'],
+    ['场景×怕','产品×爽','品牌×爽','产品×秀']
+  ];
+  let html = '<table class="calendar-table"><thead><tr><th>周次</th><th>周一</th><th>周三</th><th>周五</th><th>周末</th></tr></thead><tbody>';
+  weeks.forEach((w, i) => {
+    html += '<tr><td>第'+(i+1)+'周</td>';
+    w.forEach(c => html += '<td>'+c+'</td>');
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function generateVideoScripts(d, e) {
+  const b = d.brandName;
+  const scripts = [];
+
+  // Script 1: 痛点-道具型（产品内容，主打"怕"）
+  scripts.push({
+    type: '脚本一：痛点-道具型（产品内容，主打"怕"）',
+    rows: [
+      ['0-3秒','戳痛点','"你是不是也'+(d.fearScene?d.fearScene.substring(0,15):'遇到过这种问题')+'？"'],
+      ['3-10秒','放大内心戏','"很多人遇到这个问题，会'+(d.shame?'变得'+d.shame.substring(0,12):'硬撑着不处理')+'，结果越来越严重"'],
+      ['10-25秒','亮关键道具','"关键不是表面问题，而是'+(d.funcBenefit?d.funcBenefit.substring(0,15):'找对方法')+'。'+b+'用了'+(d.physicalFunc?d.physicalFunc.substring(0,15):'独家技术')+'，专门解决这个"'],
+      ['25-40秒','证明变身','"'+(d.socialProof?d.socialProof.substring(0,20):'已经有大量用户')+'，之前'+(d.shame?d.shame.substring(0,10):'很困扰')+'，用了之后'+(d.glory?d.glory.substring(0,10):'完全不一样了')+'"'],
+      ['40-50秒','行动指令','"想了解的评论扣1，我私信你"']
+    ]
+  });
+
+  // Script 2: 故事-共鸣型（品牌内容，主打"爽"或"秀"）
+  scripts.push({
+    type: '脚本二：故事-共鸣型（品牌内容，主打"'+(e==='怕'?'爽':e)+'"）',
+    rows: [
+      ['0-3秒','悬念','"上个月一个客户跟我说了句话，我愣了"'],
+      ['3-15秒','故事起点','"他说：'+(d.coolMoment?'自从用了'+b+'，'+d.coolMoment.substring(0,15):'"用了你的产品之后，生活不一样了"')+'..."'],
+      ['15-35秒','冲突转折','"其实他之前'+(d.shame?d.shame.substring(0,20):'也跟大多数人一样')+'，试过很多方法都不行"'],
+      ['35-55秒','价值观','"这件事让我更坚信——'+(d.belief||'每个人都值得更好的方案')+'"'],
+      ['55-70秒','软着陆','"所以'+b+'一直坚持'+(d.whyStart?d.whyStart.substring(0,15):'做这件事')+'，不是为了卖货，是真的想帮到你"']
+    ]
+  });
+
+  // Script 3: 干货-种草型（传播内容，主打引流）
+  scripts.push({
+    type: '脚本三：干货-种草型（传播内容，主打引流）',
+    rows: [
+      ['0-3秒','价值承诺','"今天教你一招，让你的'+(d.industry||'问题')+''+(e==='怕'?'不再踩坑':e==='爽'?'变轻松':'更有格调')+'"'],
+      ['3-25秒','干货主体','"第一，'+(d.funcBenefit?d.funcBenefit.substring(0,20):'了解核心原理')+'；第二，'+(d.uniqueDiff?d.uniqueDiff.substring(0,20):'找到关键差异')+'；第三，'+(d.psychValue?d.psychValue.substring(0,15):'认清真正的价值')+'"'],
+      ['25-40秒','实操演示','"给你们看看实际效果/对比——'+(d.socialProof?d.socialProof.substring(0,15):'这就是用了之后的区别')+'"'],
+      ['40-50秒','引导互动','"觉得有用点收藏，有问题评论区问我，我是'+b+'"']
+    ]
+  });
+
+  return scripts.map(s => {
+    let html = '<div class="script-card"><div class="script-type">'+s.type+'</div>';
+    s.rows.forEach(r => {
+      html += '<div class="script-row"><span class="script-time">'+r[0]+'</span><span class="script-module">'+r[1]+'</span><span class="script-text">'+r[2]+'</span></div>';
+    });
+    html += '</div>';
+    return html;
+  }).join('');
+}
+
+// Fix template literal issue
+function fixEmojiParens() {
+  // This is just to ensure proper encoding
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
